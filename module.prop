@@ -1,0 +1,9 @@
+id=AfterHours
+name=AfterHours
+version=v0.3.0
+versionCode=3
+author=Jon2G
+description=Freeze selected apps after a chosen time of day (package suspend). Magisk / KernelSU Next + WebUI.
+updateJson=https://raw.githubusercontent.com/Jon2G/AfterHours/main/update.json
+webuiIcon=icon.png
+actionIcon=icon.png

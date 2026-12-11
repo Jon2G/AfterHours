@@ -1,0 +1,5 @@
+enabled=true
+freeze_time=18:00
+unfreeze_time=07:00
+weekdays_only=true
+override=none
