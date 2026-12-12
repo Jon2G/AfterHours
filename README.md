@@ -22,7 +22,7 @@ Default schedule: **18:00 → 07:00**, **weekdays only**.
   - Per-app override (`freeze` / `thaw`) wins
   - Else global override (`force_freeze` / `force_unfreeze`)
   - Else schedule window (overnight wrap) / weekdays-only
-- Freeze = `cmd package suspend --user 0 <pkg>` (app stays in launcher, cannot launch, no notifications while suspended).
+- Freeze = `cmd package suspend` plus `am force-stop` (app stays in launcher, cannot launch, no notifications, no resident process).
 
 ## WebUI
 

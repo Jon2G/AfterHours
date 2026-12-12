@@ -402,8 +402,13 @@
       await writeOverrides(map);
     }
     async function immediateApply(pkg, want) {
-      const op = want === 'freeze' ? 'suspend' : 'unsuspend';
-      await exec(`/system/bin/cmd package ${op} --user 0 ${pkg} </dev/null >/dev/null 2>&1`);
+      if (want === 'freeze') {
+        await exec(`/system/bin/cmd package suspend --user 0 ${pkg} </dev/null >/dev/null 2>&1`);
+        // Suspend alone leaves resident processes (issue #2); kill them.
+        await exec(`/system/bin/cmd activity force-stop --user 0 ${pkg} </dev/null >/dev/null 2>&1 || /system/bin/am force-stop --user 0 ${pkg} </dev/null >/dev/null 2>&1`);
+      } else {
+        await exec(`/system/bin/cmd package unsuspend --user 0 ${pkg} </dev/null >/dev/null 2>&1`);
+      }
     }
 
     function parseStatus(text) {

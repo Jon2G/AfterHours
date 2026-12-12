@@ -16,6 +16,7 @@ MODULE_CONFIG="$MODDIR/config.prop"
 export PATH="/system/bin:/system/xbin:/vendor/bin:/data/adb/ksu/bin:$PATH"
 CMD="/system/bin/cmd"
 PM="/system/bin/pm"
+AM="/system/bin/am"
 DUMPSYS="/system/bin/dumpsys"
 
 mkdir -p "$PERSIT_DIR"
@@ -191,6 +192,14 @@ pkg_suspended() {
     "$DUMPSYS" package "$pkg" </dev/null 2>/dev/null | grep -A2 'User 0:' | grep -q 'suspended=true'
 }
 
+force_stop_pkg() {
+    pkg=$1
+    # Kill resident process; suspend alone leaves RAM users (issue #2 / Teams).
+    "$CMD" activity force-stop --user 0 "$pkg" </dev/null 2>/dev/null \
+        || "$AM" force-stop --user 0 "$pkg" </dev/null 2>/dev/null \
+        || true
+}
+
 suspend_pkg() {
     pkg=$1
     if is_blocked "$pkg"; then
@@ -205,6 +214,8 @@ suspend_pkg() {
         rc=$?
     fi
     if [ "$rc" -eq 0 ]; then
+        # Re-run every apply cycle while frozen so jobs cannot leave a PID.
+        force_stop_pkg "$pkg"
         return 0
     fi
     case "$out" in
